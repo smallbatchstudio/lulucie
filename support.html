@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Lj4/xt28DUvRhGi8sXZrEd5L6avD6Gi+8AQY0grCvA8='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lulucie サポート</title>
+<style>
+  @font-face { font-family: "Shippori Mincho"; font-weight: 500; font-display: swap; src: url("fonts/ShipporiMincho-500.woff2") format("woff2"); }
+  @font-face { font-family: "Zen Kaku Gothic New"; font-weight: 400; font-display: swap; src: url("fonts/ZenKakuGothicNew-400.woff2") format("woff2"); }
+  @font-face { font-family: "Zen Kaku Gothic New"; font-weight: 500; font-display: swap; src: url("fonts/ZenKakuGothicNew-500.woff2") format("woff2"); }
+  @font-face { font-family: "Zen Kaku Gothic New"; font-weight: 700; font-display: swap; src: url("fonts/ZenKakuGothicNew-700.woff2") format("woff2"); }
+  body { margin: 0; }
+  [hidden] { display: none !important; }
+  /* Layout: contact block first, then short Q&A in one reading column */
+  :root {
+    --bg: #FBF9F6; --ink: #2B2A28; --stone: #6F6A63; --line: rgba(43,42,40,.14);
+    --sage: #5F7466; --champagne: #A88B5E; --panel: #F3EFE8;
+    --display: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    --body: "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #1C1D1B; --ink: #ECE8E1; --stone: #A9A39A; --line: rgba(236,232,225,.16);
+    --sage: #A3B8A9; --champagne: #D2B98F; --panel: #262725; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #1C1D1B; --ink: #ECE8E1; --stone: #A9A39A; --line: rgba(236,232,225,.16);
+    --sage: #A3B8A9; --champagne: #D2B98F; --panel: #262725; color-scheme: dark }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.95; }
+  main { max-width: 680px; margin: 0 auto; padding-block: 56px 88px;
+         padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .brand { font-family: var(--display); color: var(--champagne); letter-spacing: .24em; font-size: .8rem; margin: 0 0 12px; }
+  h1 { font-family: var(--display); font-weight: 500; font-size: clamp(1.6rem, 5vw, 2rem); letter-spacing: .04em; line-height: 1.5; margin: 0; }
+  .lead { color: var(--stone); margin: 8px 0 32px; }
+  .contact { background: var(--panel); border-radius: 6px; padding: 20px; display: grid; gap: 10px; }
+  .contact h2 { margin: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .mail { font-size: 1.05rem; user-select: all; overflow-wrap: anywhere; min-width: 0; }
+  button { font: inherit; font-size: .85rem; color: var(--sage); background: transparent; border: 1px solid var(--sage); border-radius: 999px; padding: 2px 14px; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
+  .small { color: var(--stone); font-size: .85rem; margin: 0; }
+  h2 { font-family: var(--display); font-weight: 500; font-size: 1.1rem; }
+  section { border-top: 1px solid var(--line); padding-top: 22px; margin-top: 32px; }
+  section > h2 { margin: 0 0 4px; }
+  dl { margin: 0; }
+  dt { font-weight: 500; margin-top: 16px; }
+  dd { margin: 4px 0 0; color: var(--ink); }
+  a { color: var(--sage); }
+</style>
+
+</head>
+<body>
+<main>
+  <p class="brand">LULUCIE</p>
+  <h1>Lulucie サポート</h1>
+  <p class="lead">エステ・美容サロン・美容医療の施術記録と次の予定を整理する手帖アプリ「Lulucie（ルルシー）」のサポートページです。</p>
+
+  <div class="contact">
+    <h2>お問い合わせ</h2>
+    <div class="row">
+      <span class="mail" id="mail">luluciesapoto834@gmail.com</span>
+      <button type="button" id="copy">コピー</button>
+    </div>
+    <p class="small">運営：Calm Design。お使いの iPhone の機種と iOS のバージョン、起きたことを書いてお送りください。</p>
+  </div>
+
+  <section>
+    <h2>よくある質問</h2>
+    <dl>
+      <dt>サロンのQRを読み取るには？</dt>
+      <dd>アプリを開き、「サロンのQRを読み取る」を押してください。はじめて使うときは、カメラを使ってよいかを確認する画面が出ます。サロンの画面に表示されたQRコードを枠に入れると、内容の確認画面が出ます。iPhone のカメラアプリで読み取っても開けます。内容を確かめて「今日のケアを保存する」を押したときだけ、この iPhone に保存されます。</dd>
+      <dt>QRコードを読み取れません</dt>
+      <dd>「Lulucie のQRコードではありません」と出る場合は、サロンの画面に表示された、あなた専用のQRコードかどうか確認してください。「新しい形式のQRコードです」と出る場合は、App Store で Lulucie を最新にしてください。カメラの使用を許可していない場合は、iPhone の 設定 › Lulucie › カメラ で許可するか、iPhone のカメラアプリで読み取ってください。読み取れなかったときは、何も保存されません。</dd>
+      <dt>同じQRコードを2回読み取ったら？</dt>
+      <dd>同じ内容は1回だけ保存され、記録は増えません。以前に保存したものと内容が違う場合は、上書きせずにお知らせするので、サロンに確認してください。</dd>
+      <dt>サロンから自動で届きますか？</dt>
+      <dd>いいえ。Lulucie はサロンとつながっておらず、内容はQRコードを読み取ったときだけ、この iPhone に取り込まれます。お知らせ（通知）も、保存した日付をもとにこの iPhone の中で予約するものです。</dd>
+
+      <dt>記録はどこに保存されますか？</dt>
+      <dd>お使いの iPhone の中だけに保存されます。外部への送信やログインはありません。</dd>
+
+      <dt>機種変更のときは？</dt>
+      <dd>設定 ›「データを書き出す」でバックアップファイルを作り、新しい iPhone で「バックアップから復元」を選んでください。</dd>
+
+      <dt>通知が届きません</dt>
+      <dd>iPhone の 設定 › 通知 › Lulucie で通知が許可されているか確認してください。ホームの「次回ケアの目安を、お知らせします」で「あとで」を選んだ場合も、アプリの設定からいつでも許可できます。通知は、保存した日付と間隔をもとにこの iPhone で出すもので、間隔が入っていない場合は届きません。</dd>
+
+      <dt>次回の目安の日はどう決まりますか？</dt>
+      <dd>前回の施術日に、ご自身で設定した施術間隔を足した日です。ホームの「なぜこの日？」から確認できます。肌の状態や施術の効果を判定するものではないため、施術については担当の医師・サロンの指示を優先してください。</dd>
+
+      <dt>予約はアプリからできますか？</dt>
+      <dd>できません。予約は各サロン・クリニックでお手続きください。</dd>
+
+      <dt>Android でも使えますか？</dt>
+      <dd>アプリは iPhone 向けですが、Android のお客様はインストール不要の「<a href="web.html">Lulucie ウェブ版</a>」で受け取れます。サロンで「Android（ウェブ版）」のQRコードを表示してもらい、スマホのカメラで読み取ってください。記録はスマホのブラウザの中に保存されます。ウェブ版ではお知らせ（通知）とウィジェットは使えません。また、ブラウザのデータを消すと記録も消えるため、ウェブ版の「データ」から書き出しておけます。</dd>
+
+      <dt>サロンの方へ</dt>
+      <dd>サロン向けのカルテとお渡しの画面「<a href="salon.html">Lulucie Salon</a>」は、ブラウザで使うウェブアプリです。ご不明な点は、上記のメールアドレスまでお問い合わせください。</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>プライバシー</h2>
+    <p>情報の取り扱いは <a href="privacy.html">プライバシーポリシー</a> をご覧ください。</p>
+  </section>
+</main>
+
+<script>
+  document.getElementById('copy').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const text = document.getElementById('mail').textContent;
+    try { await navigator.clipboard.writeText(text); btn.textContent = 'コピーしました'; }
+    catch {
+      const r = document.createRange(); r.selectNodeContents(document.getElementById('mail'));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      btn.textContent = '選択しました';
+    }
+    setTimeout(() => { btn.textContent = 'コピー'; }, 2000);
+  });
+</script>
+</body>
+</html>
