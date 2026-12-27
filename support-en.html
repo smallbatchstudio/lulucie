@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lulucie Support</title>
+<style>
+  @font-face { font-family: "Shippori Mincho"; font-weight: 500; font-display: swap; src: url("fonts/ShipporiMincho-500.woff2") format("woff2"); }
+  @font-face { font-family: "Zen Kaku Gothic New"; font-weight: 400; font-display: swap; src: url("fonts/ZenKakuGothicNew-400.woff2") format("woff2"); }
+  @font-face { font-family: "Zen Kaku Gothic New"; font-weight: 500; font-display: swap; src: url("fonts/ZenKakuGothicNew-500.woff2") format("woff2"); }
+  @font-face { font-family: "Zen Kaku Gothic New"; font-weight: 700; font-display: swap; src: url("fonts/ZenKakuGothicNew-700.woff2") format("woff2"); }
+  body { margin: 0; }
+  [hidden] { display: none !important; }
+  /* Layout: contact block first, then short Q&A in one reading column */
+  :root {
+    --bg: #FBF9F6; --ink: #2B2A28; --stone: #6F6A63; --line: rgba(43,42,40,.14);
+    --sage: #5F7466; --champagne: #A88B5E; --panel: #F3EFE8;
+    --display: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    --body: "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #1C1D1B; --ink: #ECE8E1; --stone: #A9A39A; --line: rgba(236,232,225,.16);
+    --sage: #A3B8A9; --champagne: #D2B98F; --panel: #262725; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #1C1D1B; --ink: #ECE8E1; --stone: #A9A39A; --line: rgba(236,232,225,.16);
+    --sage: #A3B8A9; --champagne: #D2B98F; --panel: #262725; color-scheme: dark }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.95; }
+  main { max-width: 680px; margin: 0 auto; padding-block: 56px 88px;
+         padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .brand { font-family: var(--display); color: var(--champagne); letter-spacing: .24em; font-size: .8rem; margin: 0 0 12px; }
+  h1 { font-family: var(--display); font-weight: 500; font-size: clamp(1.6rem, 5vw, 2rem); letter-spacing: .04em; line-height: 1.5; margin: 0; }
+  .lead { color: var(--stone); margin: 8px 0 32px; }
+  .contact { background: var(--panel); border-radius: 6px; padding: 20px; display: grid; gap: 10px; }
+  .contact h2 { margin: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .mail { font-size: 1.05rem; user-select: all; overflow-wrap: anywhere; min-width: 0; }
+  button { font: inherit; font-size: .85rem; color: var(--sage); background: transparent; border: 1px solid var(--sage); border-radius: 999px; padding: 2px 14px; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
+  .small { color: var(--stone); font-size: .85rem; margin: 0; }
+  h2 { font-family: var(--display); font-weight: 500; font-size: 1.1rem; }
+  section { border-top: 1px solid var(--line); padding-top: 22px; margin-top: 32px; }
+  section > h2 { margin: 0 0 4px; }
+  dl { margin: 0; }
+  dt { font-weight: 500; margin-top: 16px; }
+  dd { margin: 4px 0 0; color: var(--ink); }
+  a { color: var(--sage); }
+</style>
+
+</head>
+<body>
+<main>
+  <p class="brand">LULUCIE</p>
+  <h1>Lulucie Support</h1>
+  <p class="lead">Help for Lulucie, a private journal for beauty treatments, plans and spending. <a href="support.html" lang="ja">日本語</a></p>
+
+  <div class="contact">
+    <h2>Contact</h2>
+    <div class="row"><span class="mail">luluciesapoto834@gmail.com</span></div>
+    <p class="small">Calm Design. Please include your iPhone model, iOS version and what happened.</p>
+  </div>
+
+  <section>
+    <h2>Questions</h2>
+    <dl>
+      <dt>Where are my records kept?</dt>
+      <dd>Only on your iPhone. There’s no account, and nothing is sent anywhere.</dd>
+      <dt>Is Lulucie Pro a subscription?</dt>
+      <dd>No, it’s a one-time purchase. On a new iPhone, or after reinstalling, sign in with the same Apple Account and tap “Restore purchase”.</dd>
+      <dt>How do I get a refund?</dt>
+      <dd>Apple handles refunds. Request one at <a href="https://reportaproblem.apple.com/">reportaproblem.apple.com</a>.</dd>
+      <dt>How do I move to a new iPhone?</dt>
+      <dd>In Settings, export a backup and restore it on your new iPhone. To move progress photos too, choose the export that includes photos.</dd>
+      <dt>How is my next guide date worked out?</dt>
+      <dd>It’s your last visit plus the interval you set. It doesn’t assess your skin or a treatment’s effects. Please follow your practitioner’s advice.</dd>
+      <dt>Why am I not getting reminders?</dt>
+      <dd>Check Settings › Notifications › Lulucie on your iPhone. Treatments without an interval or a plan don’t have reminders.</dd>
+      <dt>How do I change the language?</dt>
+      <dd>Choose a language in the app’s settings, then reopen the app. Widgets follow your iPhone’s language.</dd>
+      <dt>Can I book through the app?</dt>
+      <dd>No. Please book directly with your clinic or salon.</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Privacy</h2>
+    <p>See our <a href="privacy-en.html">privacy policy</a>.</p>
+  </section>
+</main>
+</body>
+</html>
