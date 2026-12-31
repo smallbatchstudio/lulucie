@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6O2uN/sn70pUAoqMP6LGLy3OskoQA829rl433edY274=' 'sha256-LxlKt9pFIiOkDA2uBZAdrwRMYG2C12XKJw2h+3Q2Anc='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6O2uN/sn70pUAoqMP6LGLy3OskoQA829rl433edY274=' 'sha256-ebSIQtt4zA1YOApvttLzCm3vI7W2giuU2QxpyJ+hDdk='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lulucie Salon</title>
@@ -2467,6 +2467,12 @@ const STORAGE_KEY = 'lulucie-salon-v1';
 const APP_STORE_URL = 'https://apps.apple.com/jp/app/id6826615392';
 // Android のお客様向けウェブ版。記録の中身は # 以降に入れる（# 以降はサーバーへ送られない）
 const WEB_APP_URL = 'https://smallbatchstudio.github.io/lulucie/web.html';
+// お客様向けの「予約リクエスト・お問い合わせ」ページ。サロンの情報は # 以降に入れる（# 以降はサーバーへ送られない）
+const RESERVE_URL = 'https://smallbatchstudio.github.io/lulucie/reserve.html';
+const BOOKING_URL_MAX = 400; // お客様アプリが受け取れる文字数の上限
+const EMAIL_RE = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
+const LINE_RE = /^@[A-Za-z0-9._-]{3,30}$/;
+function defaultRequest() { return { email: '', line: '', open: 600, close: 1140, closed: [], step: 60 }; }
 function webURLFor(appURL) {
   const q = String(appURL || '').split('?')[1];
   return q ? `${WEB_APP_URL}#${q}` : null;
@@ -2504,7 +2510,7 @@ let storageOK = true;
 function emptyState() {
   return {
     v: 1,
-    profile: { salonName: '', staffName: '', bookingURL: '', perk: '' },
+    profile: { salonName: '', staffName: '', bookingURL: '', perk: '', request: defaultRequest() },
     menus: BUILTIN_MENUS.map(([id, name]) => ({ id, name, builtin: true, archived: false, interval: null, follow: null, care: [] })),
     tags: DEFAULT_TAGS.slice(),
     clients: [],
@@ -2526,6 +2532,8 @@ function sampleClients() {
 function normalize(s) {
   if (!s || typeof s !== 'object' || s.v !== 1 || !Array.isArray(s.clients) || !Array.isArray(s.menus)) throw new Error('format');
   s.profile = Object.assign({ salonName: '', staffName: '', bookingURL: '', perk: '' }, s.profile || {});
+  s.profile.request = Object.assign(defaultRequest(), s.profile.request || {});
+  if (!Array.isArray(s.profile.request.closed)) s.profile.request.closed = [];
   const ids = new Set(s.menus.map(m => m.id));
   for (const [id, name] of BUILTIN_MENUS) if (!ids.has(id)) s.menus.push({ id, name, builtin: true, archived: false, interval: null, follow: null, care: [] });
   s.menus.forEach(m => { m.care = Array.isArray(m.care) ? m.care : []; });
@@ -3027,12 +3035,125 @@ function salonView() {
         <label class="field"><span>担当者名（署名）</span><input type="text" id="sStaff" maxlength="${LIMIT.name}" value="${esc(p.staffName)}" placeholder="例：高橋"></label>
       </div>
       <p class="hint">担当者名は、お客さまのアプリの「これまでの手紙」に、手紙ごとの署名として残ります。</p>
-      <label class="field"><span>予約ページの URL（https のみ）</span><input type="url" id="sURL" maxlength="300" value="${esc(p.bookingURL)}" placeholder="https://"></label>
+      <label class="field"><span>予約ページの URL（https のみ）</span><input type="url" id="sURL" maxlength="${BOOKING_URL_MAX}" value="${esc(p.bookingURL)}" placeholder="https://"></label>
       <label class="field"><span>再来時の特典（任意）</span><input type="text" id="sPerk" maxlength="${LIMIT.text}" value="${esc(p.perk)}" placeholder="例：次回10%オフ"></label>
       <p class="error" id="salonError" role="alert"></p>
       <div class="row" style="justify-content:flex-end"><button class="btn" type="submit">保存</button></div>
     </form>
+    ${requestCard()}
   </div>`;
+}
+const timeLabel = min => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;
+function timeOptions(from, to, selected) {
+  let out = '';
+  for (let t = from; t <= to; t += 30) out += `<option value="${t}"${t === selected ? ' selected' : ''}>${timeLabel(t)}</option>`;
+  return out;
+}
+function requestCard() {
+  const r = state.profile.request;
+  return `<form class="card" id="requestForm" autocomplete="off" novalidate>
+      <div>
+        <h3 style="font-size:1.15rem">予約リクエスト・お問い合わせのページ</h3>
+        <p class="muted small" style="margin:4px 0 0">お客様がメニューと希望日時を選び、ご自身のメールや LINE でサロンへ送るページです。届いた内容に返信して、予約を確定してください。</p>
+      </div>
+      <p class="notice" style="margin:0">このページは空き状況を表示しません。予約がその場で確定することもありません。</p>
+      <div class="grid2">
+        <label class="field"><span>受け取るメールアドレス</span><input type="text" id="qEmail" inputmode="email" maxlength="120" value="${esc(r.email)}" placeholder="例：salon@example.com"></label>
+        <label class="field"><span>LINE 公式アカウントの ID（任意）</span><input type="text" id="qLine" maxlength="31" value="${esc(r.line)}" placeholder="例：@salon123"></label>
+      </div>
+      <p class="hint">メールと LINE のどちらか1つは必要です。ここに入れた送り先は、ページを開いた人に表示されます。LINE は公式アカウント（@ から始まる ID）だけ使えます。</p>
+      <div class="grid2">
+        <label class="field"><span>受付の開始</span><select id="qOpen">${timeOptions(0, 1410, r.open)}</select></label>
+        <label class="field"><span>受付の終了</span><select id="qClose">${timeOptions(30, 1440, r.close)}</select></label>
+        <label class="field"><span>選べる時刻の刻み</span><select id="qStep"><option value="30"${r.step === 30 ? ' selected' : ''}>30分ごと</option><option value="60"${r.step === 60 ? ' selected' : ''}>1時間ごと</option></select></label>
+      </div>
+      <div class="field"><span class="muted small">定休日</span>
+        <div class="row">${[...'日月火水木金土'].map((w, i) => `<label class="row small" style="gap:6px;min-height:36px"><input type="checkbox" data-closed="${i}"${r.closed.includes(i) ? ' checked' : ''}> ${w}</label>`).join('')}</div>
+      </div>
+      <p class="hint">お客様が選べるメニューは、「メニュー」画面で表示中のものです。サロン名は上の「サロン名」を使います。</p>
+      <p class="error" id="requestError" role="alert"></p>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn outline" type="button" id="showRequestPage">リンクとQRを表示</button>
+        <button class="btn" type="submit">保存</button>
+      </div>
+    </form>`;
+}
+// 入力を読み取る。問題があれば文字列（理由）を返す
+function readRequestForm() {
+  const email = $('#qEmail').value.trim(), line = $('#qLine').value.trim();
+  const open = Number($('#qOpen').value), close = Number($('#qClose').value), step = Number($('#qStep').value);
+  const closed = [...document.querySelectorAll('[data-closed]')].filter(c => c.checked).map(c => Number(c.dataset.closed));
+  if (!email && !line) return 'メールアドレスか LINE 公式アカウントの ID を入力してください。';
+  if (email && !EMAIL_RE.test(email)) return 'メールアドレスの形を確認してください。';
+  if (line && !LINE_RE.test(line)) return 'LINE の ID は @ から始まる半角の英数字で入力してください（例：@salon123）。';
+  if (open >= close) return '受付の終了は、開始より後の時刻にしてください。';
+  if (open + step > close) return '受付時間が、選べる時刻の刻みより短くなっています。';
+  if (closed.length === 7) return '定休日をすべての曜日にはできません。';
+  return { email, line, open, close, closed, step };
+}
+// reserve.html の checkConfig と同じ形：[1, サロン名, メール, LINE, 開始, 終了, 定休日, 刻み, 標準メニュー, そのほかのメニュー名]
+function requestConfig() {
+  const r = state.profile.request;
+  let mask = 0; const extra = [];
+  for (const m of state.menus.filter(m => !m.archived)) {
+    const i = BUILTIN_MENUS.findIndex(([id, name]) => id === m.id && name === m.name);
+    if (i >= 0) mask |= 1 << i; else if (extra.length < 30) extra.push(m.name);
+  }
+  return [1, state.profile.salonName, r.email, r.line, r.open, r.close, r.closed.reduce((a, d) => a | (1 << d), 0), r.step, mask, extra];
+}
+async function requestPageURL() {
+  const json = new TextEncoder().encode(JSON.stringify(requestConfig()));
+  const plain = `${RESERVE_URL}#j${b64url(json)}`;
+  // 短いうちは縮めない（古いスマホでも開けるように）。長くなるときだけ縮める
+  if (plain.length <= 300 || typeof CompressionStream === 'undefined') return plain;
+  try {
+    const cs = new CompressionStream('deflate-raw');
+    const buf = await new Response(new Blob([json]).stream().pipeThrough(cs)).arrayBuffer();
+    const packed = `${RESERVE_URL}#d${b64url(new Uint8Array(buf))}`;
+    return packed.length < plain.length ? packed : plain;
+  } catch (e) { return plain; }
+}
+async function showRequestPage() {
+  const url = await requestPageURL();
+  const root = $('#overlayRoot');
+  const opener = document.activeElement;
+  const fits = url.length <= BOOKING_URL_MAX;
+  const svg = qrSVG(url);
+  root.innerHTML = `
+    <div class="overlay" role="dialog" aria-modal="true" aria-labelledby="rqTitle">
+      <div class="dialog">
+        <p class="eyebrow">request page</p>
+        <h2 id="rqTitle">予約リクエスト・お問い合わせのページ</h2>
+        <p class="small" style="margin:0">このQRやリンクは、どのお客様にも同じものを使えます。店頭の案内、LINE のメニュー、SNS のプロフィールなどに置けます。</p>
+        <div class="qr-box">${svg || '<p class="error">QRコードを作る部品を読み込めませんでした。リンクをお使いください。</p>'}</div>
+        <label class="field"><span>リンク</span><input type="text" id="rqURL" readonly value="${esc(url)}"></label>
+        <div class="row">
+          <button type="button" class="btn outline small" id="rqCopy">リンクをコピー</button>
+          <a class="btn outline small" href="${esc(url)}" target="_blank" rel="noopener noreferrer">ページを開いて確かめる</a>
+        </div>
+        ${fits
+          ? `<div class="row"><button type="button" class="btn small" id="rqUse">お客様アプリの「予約する」ボタンに使う</button></div>
+             <p class="hint">押すと、上の「予約ページの URL」にこのリンクが入ります。次のお渡しから、お客様アプリの「いつものサロンを予約する」でこのページが開きます。そのぶん、お渡しのQRは細かくなります。</p>`
+          : `<p class="hint">メニューが多くリンクが長いため、お客様アプリの「予約する」ボタンには使えません。使うときは、「メニュー」画面で使わないメニューを非表示にしてください。</p>`}
+        <p class="hint">サロン名・メニュー・受付時間・送り先を変えたら、リンクも変わります。変えたあとは、QRとリンクを置き直してください。</p>
+        <div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="rqClose">閉じる</button></div>
+      </div>
+    </div>`;
+  $('#overlayRoot svg')?.setAttribute('aria-label', '予約リクエストのページを開くQRコード');
+  const close = () => { root.innerHTML = ''; document.removeEventListener('keydown', onKey); opener?.focus?.(); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  $('#rqClose').addEventListener('click', close);
+  $('.overlay').addEventListener('click', e => { if (e.target.classList.contains('overlay')) close(); });
+  $('#rqCopy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(url); toast('リンクをコピーしました'); }
+    catch (e) { $('#rqURL').select(); toast('リンクを選びました。コピーしてください'); }
+  });
+  $('#rqUse')?.addEventListener('click', () => {
+    state.profile.bookingURL = url;
+    save(); close(); render(); toast('「予約ページの URL」に設定しました');
+  });
+  $('#rqClose').focus();
 }
 
 // --- データ ---
@@ -3242,8 +3363,21 @@ function bindSalon() {
     e.preventDefault();
     const url = $('#sURL').value.trim();
     if (!validURL(url)) { $('#salonError').textContent = '予約ページは https:// から始まる URL を入力してください。'; return; }
-    state.profile = { salonName: $('#sName').value.trim(), staffName: $('#sStaff').value.trim(), bookingURL: url, perk: $('#sPerk').value.trim() };
+    if (url.length > BOOKING_URL_MAX) { $('#salonError').textContent = `予約ページの URL は${BOOKING_URL_MAX}文字までです。`; return; }
+    Object.assign(state.profile, { salonName: $('#sName').value.trim(), staffName: $('#sStaff').value.trim(), bookingURL: url, perk: $('#sPerk').value.trim() });
     save(); render(); toast('サロン情報を保存しました');
+  });
+  const saveRequest = () => {
+    const r = readRequestForm();
+    if (typeof r === 'string') { $('#requestError').textContent = r; return false; }
+    $('#requestError').textContent = '';
+    state.profile.request = r; save();
+    return true;
+  };
+  $('#requestForm').addEventListener('submit', e => { e.preventDefault(); if (saveRequest()) toast('受付の設定を保存しました'); });
+  $('#showRequestPage').addEventListener('click', () => {
+    if (!state.profile.salonName) { $('#requestError').textContent = '先に、上の「サロン名」を入力して保存してください。'; return; }
+    if (saveRequest()) showRequestPage();
   });
 }
 
